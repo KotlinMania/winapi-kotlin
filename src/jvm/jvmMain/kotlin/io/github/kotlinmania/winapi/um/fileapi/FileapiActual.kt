@@ -1,4 +1,3 @@
-// port-lint: source um/fileapi.rs
 package io.github.kotlinmania.winapi.um.fileapi
 
 import io.github.kotlinmania.winapi.internal.WinapiJni

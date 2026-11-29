@@ -1,4 +1,3 @@
-// port-lint: source um/processthreadsapi.rs
 package io.github.kotlinmania.winapi.um.processthreadsapi
 
 import io.github.kotlinmania.winapi.internal.WinapiJni

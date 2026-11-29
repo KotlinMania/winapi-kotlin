@@ -1,6 +1,8 @@
 // port-lint: tests lib.rs
 package io.github.kotlinmania.winapi
 
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.winapi.shared.cderr.CDERR_DIALOGFAILURE
 import io.github.kotlinmania.winapi.shared.cderr.CDERR_STRUCTSIZE
 import io.github.kotlinmania.winapi.shared.cderr.FNERR_FILENAMECODES
@@ -353,5 +355,78 @@ class WinapiTest {
         val vp2 = vp.copy()
         assertEquals(vp, vp2)
         assertEquals(vp.hashCode(), vp2.hashCode())
+    }
+
+    @Test
+    fun testSharedTypeLayoutsAndDefaults() {
+        assertEquals(IID_NULL, GUID.default())
+        val guidLayout = GUID.typeLayout()
+        assertEquals(16L, guidLayout.sizeBytes)
+        assertEquals(4L, guidLayout.alignBytes)
+        val guidSample =
+            GUID(
+                Data1 = 0xCAFEBABEu,
+                Data2 = 0x1234u,
+                Data3 = 0x5678u,
+                Data4 = ubyteArrayOf(0xAAu, 0xBBu, 0xCCu, 0xDDu, 0x11u, 0x22u, 0x33u, 0x44u),
+            )
+        val guidPtr = kmAllocZeroed(guidLayout.sizeBytes, guidLayout.alignBytes)
+        guidLayout.writeNative(guidPtr, guidSample)
+        assertEquals(guidSample, guidLayout.readNative(guidPtr))
+        kmDealloc(guidPtr, guidLayout.sizeBytes, guidLayout.alignBytes)
+
+        assertEquals(FILETIME(0u, 0u), FILETIME.default())
+        val ftLayout = FILETIME.typeLayout()
+        assertEquals(8L, ftLayout.sizeBytes)
+        val ftBuf = ByteArray(8)
+        val ftSample = FILETIME(dwLowDateTime = 0x01020304u, dwHighDateTime = 0x05060708u)
+        ftLayout.writeBytes(ftBuf, 0, ftSample)
+        assertEquals(ftSample, ftLayout.readBytes(ftBuf, 0))
+
+        assertEquals(0u, IN_ADDR.DEFAULT.sAddr)
+        val in4Layout = IN_ADDR.TYPE_LAYOUT
+        assertEquals(4L, in4Layout.sizeBytes)
+        val in4Buf = ByteArray(4)
+        in4Layout.writeBytes(in4Buf, 0, IN_ADDR(sAddr = 0x0100007Fu))
+        assertEquals(0x0100007Fu, in4Layout.readBytes(in4Buf, 0).sAddr)
+
+        val in6Default = IN6_ADDR.DEFAULT
+        assertTrue(in6Default.bytes.all { it == 0u.toUByte() })
+        val in6Layout = IN6_ADDR.TYPE_LAYOUT
+        assertEquals(16L, in6Layout.sizeBytes)
+        val in6Sample = IN6_ADDR(UByteArray(16) { (it + 10).toUByte() })
+        val in6Buf = ByteArray(16)
+        in6Layout.writeBytes(in6Buf, 0, in6Sample)
+        assertTrue(in6Sample.bytes.contentEquals(in6Layout.readBytes(in6Buf, 0).bytes))
+
+        val rectLayout =
+            io.github.kotlinmania.winapi.shared.windef.RECT
+                .TYPE_LAYOUT
+        assertEquals(16L, rectLayout.sizeBytes)
+        assertEquals(4L, rectLayout.alignBytes)
+        val rectSample =
+            io.github.kotlinmania.winapi.shared.windef
+                .RECT(-10, -20, 300, 400)
+        val rectBuf = ByteArray(16)
+        rectLayout.writeBytes(rectBuf, 0, rectSample)
+        assertEquals(rectSample, rectLayout.readBytes(rectBuf, 0))
+        assertEquals(
+            io.github.kotlinmania.winapi.shared.windef
+                .POINT(0, 0),
+            io.github.kotlinmania.winapi.shared.windef.POINT
+                .DEFAULT,
+        )
+        assertEquals(
+            io.github.kotlinmania.winapi.shared.windef
+                .SIZE(0, 0),
+            io.github.kotlinmania.winapi.shared.windef.SIZE
+                .DEFAULT,
+        )
+        assertEquals(
+            io.github.kotlinmania.winapi.shared.windef
+                .POINTS(0, 0),
+            io.github.kotlinmania.winapi.shared.windef.POINTS
+                .DEFAULT,
+        )
     }
 }

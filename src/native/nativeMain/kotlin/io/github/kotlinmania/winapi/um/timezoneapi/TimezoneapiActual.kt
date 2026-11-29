@@ -1,4 +1,3 @@
-// port-lint: source um/timezoneapi.rs
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package io.github.kotlinmania.winapi.um.timezoneapi

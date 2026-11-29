@@ -1,4 +1,3 @@
-// port-lint: source um/oleauto.rs
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package io.github.kotlinmania.winapi.um.oleauto

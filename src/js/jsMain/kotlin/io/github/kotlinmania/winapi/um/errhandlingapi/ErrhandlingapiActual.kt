@@ -1,4 +1,3 @@
-// port-lint: source um/errhandlingapi.rs
 package io.github.kotlinmania.winapi.um.errhandlingapi
 
 import io.github.kotlinmania.winapi.internal.WinapiNative

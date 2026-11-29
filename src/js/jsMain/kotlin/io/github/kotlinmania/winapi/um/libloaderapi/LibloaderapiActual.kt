@@ -1,4 +1,3 @@
-// port-lint: source um/libloaderapi.rs
 package io.github.kotlinmania.winapi.um.libloaderapi
 
 import io.github.kotlinmania.winapi.internal.WinapiNative

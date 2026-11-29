@@ -1,4 +1,3 @@
-// port-lint: source um/fileapi.rs
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package io.github.kotlinmania.winapi.um.fileapi

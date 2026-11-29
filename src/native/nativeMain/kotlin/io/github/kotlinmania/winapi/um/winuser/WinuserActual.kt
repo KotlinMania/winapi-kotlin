@@ -1,4 +1,3 @@
-// port-lint: source um/winuser.rs
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package io.github.kotlinmania.winapi.um.winuser

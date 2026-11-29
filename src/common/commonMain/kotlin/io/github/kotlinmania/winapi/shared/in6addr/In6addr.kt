@@ -1,6 +1,11 @@
 // port-lint: source shared/in6addr.rs
 package io.github.kotlinmania.winapi.shared.in6addr
 
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveArrayLayouts
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.winapi.internal.structTypeLayout
+import io.github.kotlinmania.winapi.internal.zeroedStruct
+
 public class In6AddrU(
     public var Byte: UByteArray = UByteArray(16),
 ) {
@@ -36,6 +41,23 @@ public data class IN6_ADDR(
 
     public val words: UShortArray
         get() = u.Word
+
+    public companion object {
+        public val TYPE_LAYOUT: TypeLayout<IN6_ADDR> =
+            structTypeLayout(
+                sizeBytes = 16L,
+                alignBytes = 2L,
+                readNativeFn = { addr -> IN6_ADDR(PrimitiveArrayLayouts.uByteArray(16).readNative(addr)) },
+                writeNativeFn = { addr, value -> PrimitiveArrayLayouts.uByteArray(16).writeNative(addr, value.bytes) },
+                readBytesFn = { buf, offset -> IN6_ADDR(PrimitiveArrayLayouts.uByteArray(16).readBytes(buf, offset)) },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveArrayLayouts.uByteArray(16).writeBytes(buf, offset, value.bytes)
+                },
+            )
+
+        public val DEFAULT: IN6_ADDR
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
 }
 
 public typealias In6Addr = IN6_ADDR

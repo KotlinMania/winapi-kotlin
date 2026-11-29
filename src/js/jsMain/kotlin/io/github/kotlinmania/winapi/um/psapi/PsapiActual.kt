@@ -1,4 +1,3 @@
-// port-lint: source um/psapi.rs
 package io.github.kotlinmania.winapi.um.psapi
 
 import io.github.kotlinmania.winapi.internal.WinapiNative

@@ -1,6 +1,10 @@
 // port-lint: source shared/minwindef.rs
 package io.github.kotlinmania.winapi.shared.minwindef
 
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
 import io.github.kotlinmania.winapi.CFloat
 import io.github.kotlinmania.winapi.CInt
 import io.github.kotlinmania.winapi.CUchar
@@ -125,7 +129,45 @@ typealias HFILE = CInt
 data class FILETIME(
     val dwLowDateTime: DWORD,
     val dwHighDateTime: DWORD,
-)
+) {
+    companion object {
+        fun typeLayout(): TypeLayout<FILETIME> =
+            object : TypeLayout<FILETIME> {
+                override val alignBytes: Long = 4L
+                override val sizeBytes: Long = 8L
+
+                override fun readNative(addr: Long): FILETIME =
+                    FILETIME(
+                        dwLowDateTime = PrimitiveLayouts.U32.readNative(addr),
+                        dwHighDateTime = PrimitiveLayouts.U32.readNative(addr + 4L),
+                    )
+
+                override fun writeNative(addr: Long, value: FILETIME) {
+                    PrimitiveLayouts.U32.writeNative(addr, value.dwLowDateTime)
+                    PrimitiveLayouts.U32.writeNative(addr + 4L, value.dwHighDateTime)
+                }
+
+                override fun readBytes(buf: ByteArray, offset: Int): FILETIME =
+                    FILETIME(
+                        dwLowDateTime = PrimitiveLayouts.U32.readBytes(buf, offset),
+                        dwHighDateTime = PrimitiveLayouts.U32.readBytes(buf, offset + 4),
+                    )
+
+                override fun writeBytes(buf: ByteArray, offset: Int, value: FILETIME) {
+                    PrimitiveLayouts.U32.writeBytes(buf, offset, value.dwLowDateTime)
+                    PrimitiveLayouts.U32.writeBytes(buf, offset + 4, value.dwHighDateTime)
+                }
+            }
+
+        fun default(): FILETIME {
+            val layout = typeLayout()
+            val ptr = kmAllocZeroed(layout.sizeBytes, layout.alignBytes)
+            val res = layout.readNative(ptr)
+            kmDealloc(ptr, layout.sizeBytes, layout.alignBytes)
+            return res
+        }
+    }
+}
 
 typealias PFILETIME = ULong
 typealias LPFILETIME = ULong

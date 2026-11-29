@@ -1,6 +1,10 @@
 // port-lint: source um/minwinbase.rs
 package io.github.kotlinmania.winapi.um.minwinbase
 
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.winapi.internal.structTypeLayout
+import io.github.kotlinmania.winapi.internal.zeroedStruct
 import io.github.kotlinmania.winapi.shared.basetsd.ULONG_PTR
 import io.github.kotlinmania.winapi.shared.minwindef.BOOL
 import io.github.kotlinmania.winapi.shared.minwindef.BYTE
@@ -27,7 +31,46 @@ public data class SECURITY_ATTRIBUTES(
     public var nLength: DWORD = 0u,
     public var lpSecurityDescriptor: LPVOID = 0uL,
     public var bInheritHandle: BOOL = 0,
-)
+) {
+    public companion object {
+        public val TYPE_LAYOUT: TypeLayout<SECURITY_ATTRIBUTES> =
+            structTypeLayout(
+                sizeBytes = 24L,
+                alignBytes = 8L,
+                readNativeFn = { addr ->
+                    SECURITY_ATTRIBUTES(
+                        nLength = PrimitiveLayouts.U32.readNative(addr),
+                        lpSecurityDescriptor = PrimitiveLayouts.U64.readNative(addr + 8L),
+                        bInheritHandle = PrimitiveLayouts.I32.readNative(addr + 16L),
+                    )
+                },
+                writeNativeFn = { addr, value ->
+                    PrimitiveLayouts.U32.writeNative(addr, value.nLength)
+                    PrimitiveLayouts.U32.writeNative(addr + 4L, 0u)
+                    PrimitiveLayouts.U64.writeNative(addr + 8L, value.lpSecurityDescriptor)
+                    PrimitiveLayouts.I32.writeNative(addr + 16L, value.bInheritHandle)
+                    PrimitiveLayouts.U32.writeNative(addr + 20L, 0u)
+                },
+                readBytesFn = { buf, offset ->
+                    SECURITY_ATTRIBUTES(
+                        nLength = PrimitiveLayouts.U32.readBytes(buf, offset),
+                        lpSecurityDescriptor = PrimitiveLayouts.U64.readBytes(buf, offset + 8),
+                        bInheritHandle = PrimitiveLayouts.I32.readBytes(buf, offset + 16),
+                    )
+                },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveLayouts.U32.writeBytes(buf, offset, value.nLength)
+                    PrimitiveLayouts.U32.writeBytes(buf, offset + 4, 0u)
+                    PrimitiveLayouts.U64.writeBytes(buf, offset + 8, value.lpSecurityDescriptor)
+                    PrimitiveLayouts.I32.writeBytes(buf, offset + 16, value.bInheritHandle)
+                    PrimitiveLayouts.U32.writeBytes(buf, offset + 20, 0u)
+                },
+            )
+
+        public val DEFAULT: SECURITY_ATTRIBUTES
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
+}
 
 public typealias PSECURITY_ATTRIBUTES = ULong
 public typealias LPSECURITY_ATTRIBUTES = ULong
@@ -62,7 +105,46 @@ public data class OVERLAPPED(
     public var InternalHigh: ULONG_PTR = 0uL,
     public var u: OVERLAPPED_U = OVERLAPPED_U(),
     public var hEvent: HANDLE = 0uL,
-)
+) {
+    public companion object {
+        public val TYPE_LAYOUT: TypeLayout<OVERLAPPED> =
+            structTypeLayout(
+                sizeBytes = 32L,
+                alignBytes = 8L,
+                readNativeFn = { addr ->
+                    OVERLAPPED(
+                        Internal = PrimitiveLayouts.U64.readNative(addr),
+                        InternalHigh = PrimitiveLayouts.U64.readNative(addr + 8L),
+                        u = OVERLAPPED_U(PrimitiveLayouts.U64.readNative(addr + 16L)),
+                        hEvent = PrimitiveLayouts.U64.readNative(addr + 24L),
+                    )
+                },
+                writeNativeFn = { addr, value ->
+                    PrimitiveLayouts.U64.writeNative(addr, value.Internal)
+                    PrimitiveLayouts.U64.writeNative(addr + 8L, value.InternalHigh)
+                    PrimitiveLayouts.U64.writeNative(addr + 16L, value.u.raw)
+                    PrimitiveLayouts.U64.writeNative(addr + 24L, value.hEvent)
+                },
+                readBytesFn = { buf, offset ->
+                    OVERLAPPED(
+                        Internal = PrimitiveLayouts.U64.readBytes(buf, offset),
+                        InternalHigh = PrimitiveLayouts.U64.readBytes(buf, offset + 8),
+                        u = OVERLAPPED_U(PrimitiveLayouts.U64.readBytes(buf, offset + 16)),
+                        hEvent = PrimitiveLayouts.U64.readBytes(buf, offset + 24),
+                    )
+                },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveLayouts.U64.writeBytes(buf, offset, value.Internal)
+                    PrimitiveLayouts.U64.writeBytes(buf, offset + 8, value.InternalHigh)
+                    PrimitiveLayouts.U64.writeBytes(buf, offset + 16, value.u.raw)
+                    PrimitiveLayouts.U64.writeBytes(buf, offset + 24, value.hEvent)
+                },
+            )
+
+        public val DEFAULT: OVERLAPPED
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
+}
 
 public typealias LPOVERLAPPED = ULong
 
@@ -84,7 +166,62 @@ public data class SYSTEMTIME(
     public var wMinute: WORD = 0u,
     public var wSecond: WORD = 0u,
     public var wMilliseconds: WORD = 0u,
-)
+) {
+    public companion object {
+        public val TYPE_LAYOUT: TypeLayout<SYSTEMTIME> =
+            structTypeLayout(
+                sizeBytes = 16L,
+                alignBytes = 2L,
+                readNativeFn = { addr ->
+                    SYSTEMTIME(
+                        wYear = PrimitiveLayouts.U16.readNative(addr),
+                        wMonth = PrimitiveLayouts.U16.readNative(addr + 2L),
+                        wDayOfWeek = PrimitiveLayouts.U16.readNative(addr + 4L),
+                        wDay = PrimitiveLayouts.U16.readNative(addr + 6L),
+                        wHour = PrimitiveLayouts.U16.readNative(addr + 8L),
+                        wMinute = PrimitiveLayouts.U16.readNative(addr + 10L),
+                        wSecond = PrimitiveLayouts.U16.readNative(addr + 12L),
+                        wMilliseconds = PrimitiveLayouts.U16.readNative(addr + 14L),
+                    )
+                },
+                writeNativeFn = { addr, value ->
+                    PrimitiveLayouts.U16.writeNative(addr, value.wYear)
+                    PrimitiveLayouts.U16.writeNative(addr + 2L, value.wMonth)
+                    PrimitiveLayouts.U16.writeNative(addr + 4L, value.wDayOfWeek)
+                    PrimitiveLayouts.U16.writeNative(addr + 6L, value.wDay)
+                    PrimitiveLayouts.U16.writeNative(addr + 8L, value.wHour)
+                    PrimitiveLayouts.U16.writeNative(addr + 10L, value.wMinute)
+                    PrimitiveLayouts.U16.writeNative(addr + 12L, value.wSecond)
+                    PrimitiveLayouts.U16.writeNative(addr + 14L, value.wMilliseconds)
+                },
+                readBytesFn = { buf, offset ->
+                    SYSTEMTIME(
+                        wYear = PrimitiveLayouts.U16.readBytes(buf, offset),
+                        wMonth = PrimitiveLayouts.U16.readBytes(buf, offset + 2),
+                        wDayOfWeek = PrimitiveLayouts.U16.readBytes(buf, offset + 4),
+                        wDay = PrimitiveLayouts.U16.readBytes(buf, offset + 6),
+                        wHour = PrimitiveLayouts.U16.readBytes(buf, offset + 8),
+                        wMinute = PrimitiveLayouts.U16.readBytes(buf, offset + 10),
+                        wSecond = PrimitiveLayouts.U16.readBytes(buf, offset + 12),
+                        wMilliseconds = PrimitiveLayouts.U16.readBytes(buf, offset + 14),
+                    )
+                },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveLayouts.U16.writeBytes(buf, offset, value.wYear)
+                    PrimitiveLayouts.U16.writeBytes(buf, offset + 2, value.wMonth)
+                    PrimitiveLayouts.U16.writeBytes(buf, offset + 4, value.wDayOfWeek)
+                    PrimitiveLayouts.U16.writeBytes(buf, offset + 6, value.wDay)
+                    PrimitiveLayouts.U16.writeBytes(buf, offset + 8, value.wHour)
+                    PrimitiveLayouts.U16.writeBytes(buf, offset + 10, value.wMinute)
+                    PrimitiveLayouts.U16.writeBytes(buf, offset + 12, value.wSecond)
+                    PrimitiveLayouts.U16.writeBytes(buf, offset + 14, value.wMilliseconds)
+                },
+            )
+
+        public val DEFAULT: SYSTEMTIME
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
+}
 
 public typealias PSYSTEMTIME = ULong
 public typealias LPSYSTEMTIME = ULong

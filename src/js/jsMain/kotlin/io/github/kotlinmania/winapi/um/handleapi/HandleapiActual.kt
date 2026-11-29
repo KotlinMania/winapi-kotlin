@@ -1,4 +1,3 @@
-// port-lint: source um/handleapi.rs
 package io.github.kotlinmania.winapi.um.handleapi
 
 import io.github.kotlinmania.winapi.internal.WinapiNative

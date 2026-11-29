@@ -1,4 +1,3 @@
-// port-lint: source um/winbase.rs
 package io.github.kotlinmania.winapi.um.winbase
 
 import io.github.kotlinmania.winapi.internal.WinapiJni

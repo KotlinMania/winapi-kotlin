@@ -1,6 +1,10 @@
 // port-lint: source shared/windef.rs
 package io.github.kotlinmania.winapi.shared.windef
 
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.winapi.internal.structTypeLayout
+import io.github.kotlinmania.winapi.internal.zeroedStruct
 import io.github.kotlinmania.winapi.shared.minwindef.DWORD
 import io.github.kotlinmania.winapi.shared.minwindef.HFILE
 import io.github.kotlinmania.winapi.shared.minwindef.WORD
@@ -76,7 +80,46 @@ data class RECT(
     val top: LONG,
     val right: LONG,
     val bottom: LONG,
-)
+) {
+    companion object {
+        val TYPE_LAYOUT: TypeLayout<RECT> =
+            structTypeLayout(
+                sizeBytes = 16L,
+                alignBytes = 4L,
+                readNativeFn = { addr ->
+                    RECT(
+                        left = PrimitiveLayouts.I32.readNative(addr),
+                        top = PrimitiveLayouts.I32.readNative(addr + 4L),
+                        right = PrimitiveLayouts.I32.readNative(addr + 8L),
+                        bottom = PrimitiveLayouts.I32.readNative(addr + 12L),
+                    )
+                },
+                writeNativeFn = { addr, value ->
+                    PrimitiveLayouts.I32.writeNative(addr, value.left)
+                    PrimitiveLayouts.I32.writeNative(addr + 4L, value.top)
+                    PrimitiveLayouts.I32.writeNative(addr + 8L, value.right)
+                    PrimitiveLayouts.I32.writeNative(addr + 12L, value.bottom)
+                },
+                readBytesFn = { buf, offset ->
+                    RECT(
+                        left = PrimitiveLayouts.I32.readBytes(buf, offset),
+                        top = PrimitiveLayouts.I32.readBytes(buf, offset + 4),
+                        right = PrimitiveLayouts.I32.readBytes(buf, offset + 8),
+                        bottom = PrimitiveLayouts.I32.readBytes(buf, offset + 12),
+                    )
+                },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveLayouts.I32.writeBytes(buf, offset, value.left)
+                    PrimitiveLayouts.I32.writeBytes(buf, offset + 4, value.top)
+                    PrimitiveLayouts.I32.writeBytes(buf, offset + 8, value.right)
+                    PrimitiveLayouts.I32.writeBytes(buf, offset + 12, value.bottom)
+                },
+            )
+
+        val DEFAULT: RECT
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
+}
 
 typealias PRECT = ULong
 typealias NPRECT = ULong
@@ -97,7 +140,38 @@ typealias LPCRECTL = ULong
 data class POINT(
     val x: LONG,
     val y: LONG,
-)
+) {
+    companion object {
+        val TYPE_LAYOUT: TypeLayout<POINT> =
+            structTypeLayout(
+                sizeBytes = 8L,
+                alignBytes = 4L,
+                readNativeFn = { addr ->
+                    POINT(
+                        x = PrimitiveLayouts.I32.readNative(addr),
+                        y = PrimitiveLayouts.I32.readNative(addr + 4L),
+                    )
+                },
+                writeNativeFn = { addr, value ->
+                    PrimitiveLayouts.I32.writeNative(addr, value.x)
+                    PrimitiveLayouts.I32.writeNative(addr + 4L, value.y)
+                },
+                readBytesFn = { buf, offset ->
+                    POINT(
+                        x = PrimitiveLayouts.I32.readBytes(buf, offset),
+                        y = PrimitiveLayouts.I32.readBytes(buf, offset + 4),
+                    )
+                },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveLayouts.I32.writeBytes(buf, offset, value.x)
+                    PrimitiveLayouts.I32.writeBytes(buf, offset + 4, value.y)
+                },
+            )
+
+        val DEFAULT: POINT
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
+}
 
 typealias PPOINT = ULong
 typealias NPPOINT = ULong
@@ -113,7 +187,38 @@ typealias PPOINTL = ULong
 data class SIZE(
     val cx: LONG,
     val cy: LONG,
-)
+) {
+    companion object {
+        val TYPE_LAYOUT: TypeLayout<SIZE> =
+            structTypeLayout(
+                sizeBytes = 8L,
+                alignBytes = 4L,
+                readNativeFn = { addr ->
+                    SIZE(
+                        cx = PrimitiveLayouts.I32.readNative(addr),
+                        cy = PrimitiveLayouts.I32.readNative(addr + 4L),
+                    )
+                },
+                writeNativeFn = { addr, value ->
+                    PrimitiveLayouts.I32.writeNative(addr, value.cx)
+                    PrimitiveLayouts.I32.writeNative(addr + 4L, value.cy)
+                },
+                readBytesFn = { buf, offset ->
+                    SIZE(
+                        cx = PrimitiveLayouts.I32.readBytes(buf, offset),
+                        cy = PrimitiveLayouts.I32.readBytes(buf, offset + 4),
+                    )
+                },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveLayouts.I32.writeBytes(buf, offset, value.cx)
+                    PrimitiveLayouts.I32.writeBytes(buf, offset + 4, value.cy)
+                },
+            )
+
+        val DEFAULT: SIZE
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
+}
 
 typealias PSIZE = ULong
 typealias LPSIZE = ULong
@@ -124,7 +229,38 @@ typealias LPSIZEL = ULong
 data class POINTS(
     val x: SHORT,
     val y: SHORT,
-)
+) {
+    companion object {
+        val TYPE_LAYOUT: TypeLayout<POINTS> =
+            structTypeLayout(
+                sizeBytes = 4L,
+                alignBytes = 2L,
+                readNativeFn = { addr ->
+                    POINTS(
+                        x = PrimitiveLayouts.I16.readNative(addr),
+                        y = PrimitiveLayouts.I16.readNative(addr + 2L),
+                    )
+                },
+                writeNativeFn = { addr, value ->
+                    PrimitiveLayouts.I16.writeNative(addr, value.x)
+                    PrimitiveLayouts.I16.writeNative(addr + 2L, value.y)
+                },
+                readBytesFn = { buf, offset ->
+                    POINTS(
+                        x = PrimitiveLayouts.I16.readBytes(buf, offset),
+                        y = PrimitiveLayouts.I16.readBytes(buf, offset + 2),
+                    )
+                },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveLayouts.I16.writeBytes(buf, offset, value.x)
+                    PrimitiveLayouts.I16.writeBytes(buf, offset + 2, value.y)
+                },
+            )
+
+        val DEFAULT: POINTS
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
+}
 
 typealias PPOINTS = ULong
 typealias LPPOINTS = ULong

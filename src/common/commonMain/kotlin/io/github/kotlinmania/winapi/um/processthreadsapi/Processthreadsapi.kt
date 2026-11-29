@@ -1,6 +1,10 @@
 // port-lint: source um/processthreadsapi.rs
 package io.github.kotlinmania.winapi.um.processthreadsapi
 
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.winapi.internal.structTypeLayout
+import io.github.kotlinmania.winapi.internal.zeroedStruct
 import io.github.kotlinmania.winapi.shared.minwindef.BOOL
 import io.github.kotlinmania.winapi.shared.minwindef.DWORD
 import io.github.kotlinmania.winapi.shared.minwindef.LPBYTE
@@ -15,7 +19,46 @@ public data class PROCESS_INFORMATION(
     public var hThread: HANDLE = 0uL,
     public var dwProcessId: DWORD = 0u,
     public var dwThreadId: DWORD = 0u,
-)
+) {
+    public companion object {
+        public val TYPE_LAYOUT: TypeLayout<PROCESS_INFORMATION> =
+            structTypeLayout(
+                sizeBytes = 24L,
+                alignBytes = 8L,
+                readNativeFn = { addr ->
+                    PROCESS_INFORMATION(
+                        hProcess = PrimitiveLayouts.U64.readNative(addr),
+                        hThread = PrimitiveLayouts.U64.readNative(addr + 8L),
+                        dwProcessId = PrimitiveLayouts.U32.readNative(addr + 16L),
+                        dwThreadId = PrimitiveLayouts.U32.readNative(addr + 20L),
+                    )
+                },
+                writeNativeFn = { addr, value ->
+                    PrimitiveLayouts.U64.writeNative(addr, value.hProcess)
+                    PrimitiveLayouts.U64.writeNative(addr + 8L, value.hThread)
+                    PrimitiveLayouts.U32.writeNative(addr + 16L, value.dwProcessId)
+                    PrimitiveLayouts.U32.writeNative(addr + 20L, value.dwThreadId)
+                },
+                readBytesFn = { buf, offset ->
+                    PROCESS_INFORMATION(
+                        hProcess = PrimitiveLayouts.U64.readBytes(buf, offset),
+                        hThread = PrimitiveLayouts.U64.readBytes(buf, offset + 8),
+                        dwProcessId = PrimitiveLayouts.U32.readBytes(buf, offset + 16),
+                        dwThreadId = PrimitiveLayouts.U32.readBytes(buf, offset + 20),
+                    )
+                },
+                writeBytesFn = { buf, offset, value ->
+                    PrimitiveLayouts.U64.writeBytes(buf, offset, value.hProcess)
+                    PrimitiveLayouts.U64.writeBytes(buf, offset + 8, value.hThread)
+                    PrimitiveLayouts.U32.writeBytes(buf, offset + 16, value.dwProcessId)
+                    PrimitiveLayouts.U32.writeBytes(buf, offset + 20, value.dwThreadId)
+                },
+            )
+
+        public val DEFAULT: PROCESS_INFORMATION
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
+}
 
 public typealias PPROCESS_INFORMATION = ULong
 public typealias LPPROCESS_INFORMATION = ULong
