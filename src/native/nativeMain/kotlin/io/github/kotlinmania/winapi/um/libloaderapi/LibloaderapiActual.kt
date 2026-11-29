@@ -1,4 +1,3 @@
-// port-lint: source um/libloaderapi.rs
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
 package io.github.kotlinmania.winapi.um.libloaderapi

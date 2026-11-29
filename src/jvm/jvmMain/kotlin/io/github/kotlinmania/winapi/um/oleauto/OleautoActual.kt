@@ -1,4 +1,3 @@
-// port-lint: source um/oleauto.rs
 package io.github.kotlinmania.winapi.um.oleauto
 
 import io.github.kotlinmania.winapi.internal.WinapiJni

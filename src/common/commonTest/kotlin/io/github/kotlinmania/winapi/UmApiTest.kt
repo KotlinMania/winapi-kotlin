@@ -1,5 +1,7 @@
 package io.github.kotlinmania.winapi
 
+import io.github.kotlinmania.rustlang.core.intrinsics.kmAllocZeroed
+import io.github.kotlinmania.rustlang.core.intrinsics.kmDealloc
 import io.github.kotlinmania.winapi.shared.minwindef.FALSE
 import io.github.kotlinmania.winapi.shared.minwindef.TRUE
 import io.github.kotlinmania.winapi.shared.rpcndr.NDR_LITTLE_ENDIAN
@@ -419,5 +421,59 @@ class UmApiTest {
         RtlCopyMemory(0uL, 0uL, 0uL)
         RtlFillMemory(0uL, 0uL, 0u.toUByte())
         RtlZeroMemory(0uL, 0uL)
+    }
+
+    @Test
+    fun umTypeLayoutsAndNativeMarshaling() {
+        val saLayout = SECURITY_ATTRIBUTES.TYPE_LAYOUT
+        assertEquals(24L, saLayout.sizeBytes)
+        assertEquals(8L, saLayout.alignBytes)
+        val saSample = SECURITY_ATTRIBUTES(nLength = 24u, lpSecurityDescriptor = 0x123456789ABCDEF0uL, bInheritHandle = TRUE)
+        val saPtr = kmAllocZeroed(saLayout.sizeBytes, saLayout.alignBytes)
+        saLayout.writeNative(saPtr, saSample)
+        assertEquals(saSample, saLayout.readNative(saPtr))
+        kmDealloc(saPtr, saLayout.sizeBytes, saLayout.alignBytes)
+
+        val ovLayout = OVERLAPPED.TYPE_LAYOUT
+        assertEquals(32L, ovLayout.sizeBytes)
+        assertEquals(8L, ovLayout.alignBytes)
+        val ovSample = OVERLAPPED(Internal = 1uL, InternalHigh = 2uL, hEvent = 0x99uL)
+        ovSample.u.s = OVERLAPPED_U_S(Offset = 0x11223344u, OffsetHigh = 0x55667788u)
+        val ovBuf = ByteArray(32)
+        ovLayout.writeBytes(ovBuf, 0, ovSample)
+        val ovDecoded = ovLayout.readBytes(ovBuf, 0)
+        assertEquals(0x5566778811223344uL, ovDecoded.u.Pointer)
+        assertEquals(0x99uL, ovDecoded.hEvent)
+
+        val stLayout = SYSTEMTIME.TYPE_LAYOUT
+        assertEquals(16L, stLayout.sizeBytes)
+        assertEquals(2L, stLayout.alignBytes)
+        val stSample = SYSTEMTIME(wYear = 2026u, wMonth = 11u, wDayOfWeek = 0u, wDay = 29u, wHour = 14u, wMinute = 30u, wSecond = 45u, wMilliseconds = 500u)
+        val stBuf = ByteArray(16)
+        stLayout.writeBytes(stBuf, 0, stSample)
+        assertEquals(stSample, stLayout.readBytes(stBuf, 0))
+
+        val piLayout = PROCESS_INFORMATION.TYPE_LAYOUT
+        assertEquals(24L, piLayout.sizeBytes)
+        assertEquals(8L, piLayout.alignBytes)
+        val piSample = PROCESS_INFORMATION(hProcess = 10uL, hThread = 20uL, dwProcessId = 30u, dwThreadId = 40u)
+        val piBuf = ByteArray(24)
+        piLayout.writeBytes(piBuf, 0, piSample)
+        assertEquals(piSample, piLayout.readBytes(piBuf, 0))
+
+        val tziLayout = TIME_ZONE_INFORMATION.TYPE_LAYOUT
+        assertEquals(172L, tziLayout.sizeBytes)
+        assertEquals(4L, tziLayout.alignBytes)
+        val tziSample = TIME_ZONE_INFORMATION(Bias = -480, StandardBias = 0, DaylightBias = -60)
+        tziSample.StandardName[0] = 'P'.code.toUShort()
+        tziSample.StandardDate = stSample
+        val tziPtr = kmAllocZeroed(tziLayout.sizeBytes, tziLayout.alignBytes)
+        tziLayout.writeNative(tziPtr, tziSample)
+        val tziRead = tziLayout.readNative(tziPtr)
+        assertEquals(-480, tziRead.Bias)
+        assertEquals('P'.code.toUShort(), tziRead.StandardName[0])
+        assertEquals(stSample, tziRead.StandardDate)
+        assertEquals(-60, tziRead.DaylightBias)
+        kmDealloc(tziPtr, tziLayout.sizeBytes, tziLayout.alignBytes)
     }
 }

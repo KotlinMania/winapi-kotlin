@@ -1,4 +1,3 @@
-// port-lint: source um/timezoneapi.rs
 package io.github.kotlinmania.winapi.um.timezoneapi
 
 import io.github.kotlinmania.winapi.internal.WinapiNative

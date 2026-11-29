@@ -1,4 +1,3 @@
-// port-lint: source um/winnt.rs
 package io.github.kotlinmania.winapi.um.winnt
 
 import io.github.kotlinmania.winapi.internal.WinapiNative

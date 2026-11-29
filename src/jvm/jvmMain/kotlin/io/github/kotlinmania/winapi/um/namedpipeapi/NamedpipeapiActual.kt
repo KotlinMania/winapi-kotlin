@@ -1,4 +1,3 @@
-// port-lint: source um/namedpipeapi.rs
 package io.github.kotlinmania.winapi.um.namedpipeapi
 
 import io.github.kotlinmania.winapi.internal.WinapiJni

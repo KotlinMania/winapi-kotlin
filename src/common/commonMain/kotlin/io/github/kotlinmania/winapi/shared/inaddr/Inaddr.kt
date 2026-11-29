@@ -1,6 +1,10 @@
 // port-lint: source shared/inaddr.rs
 package io.github.kotlinmania.winapi.shared.inaddr
 
+import io.github.kotlinmania.rustlang.core.mem.PrimitiveLayouts
+import io.github.kotlinmania.rustlang.core.mem.TypeLayout
+import io.github.kotlinmania.winapi.internal.structTypeLayout
+import io.github.kotlinmania.winapi.internal.zeroedStruct
 import io.github.kotlinmania.winapi.shared.minwindef.UCHAR
 import io.github.kotlinmania.winapi.shared.minwindef.ULONG
 import io.github.kotlinmania.winapi.shared.minwindef.USHORT
@@ -93,6 +97,21 @@ public data class IN_ADDR(
                     sB4 = ((newAddr shr 24) and 0xFFu).toUByte(),
                 )
         }
+
+    public companion object {
+        public val TYPE_LAYOUT: TypeLayout<IN_ADDR> =
+            structTypeLayout(
+                sizeBytes = 4L,
+                alignBytes = 4L,
+                readNativeFn = { addr -> IN_ADDR(sAddr = PrimitiveLayouts.U32.readNative(addr)) },
+                writeNativeFn = { addr, value -> PrimitiveLayouts.U32.writeNative(addr, value.sAddr) },
+                readBytesFn = { buf, offset -> IN_ADDR(sAddr = PrimitiveLayouts.U32.readBytes(buf, offset)) },
+                writeBytesFn = { buf, offset, value -> PrimitiveLayouts.U32.writeBytes(buf, offset, value.sAddr) },
+            )
+
+        public val DEFAULT: IN_ADDR
+            get() = zeroedStruct(TYPE_LAYOUT)
+    }
 }
 
 public typealias InAddr = IN_ADDR
