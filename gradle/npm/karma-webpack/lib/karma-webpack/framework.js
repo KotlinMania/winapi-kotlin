@@ -16,15 +16,17 @@ function KW_Framework(config) {
   fs.closeSync(fs.openSync(commonsPath, 'w'));
   fs.closeSync(fs.openSync(runtimePath, 'w'));
 
+  const normalize = (p) => p.replace(/\\/g, '/');
+
   // register for karma
   config.files.unshift({
-    pattern: commonsPath,
+    pattern: normalize(commonsPath),
     included: true,
     served: true,
     watched: false,
   });
   config.files.unshift({
-    pattern: runtimePath,
+    pattern: normalize(runtimePath),
     included: true,
     served: true,
     watched: false,
