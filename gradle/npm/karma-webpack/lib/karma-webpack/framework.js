@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-function KW_Framework(config) {
+function KW_Framework(config, fileList) {
   // This controller is instantiated and set during the preprocessor phase.
   const controller = config.__karmaWebpackController;
   const commonsPath = path.join(controller.outputPath, 'commons.js');
@@ -18,6 +18,34 @@ function KW_Framework(config) {
 
   const normalize = (p) => p.replace(/\\/g, '/');
 
+  // On Windows, karma-maintained's FileList._glob passes backslash-normalized
+  // patterns to glob@11+ without windowsPathsNoEscape and returns backslash
+  // File.path values that fail to match Karma's forward-slash /absolute URLs.
+  if (
+    process.platform === 'win32' &&
+    fileList &&
+    typeof fileList._glob === 'function' &&
+    !fileList.__kwPatchedGlob
+  ) {
+    fileList.__kwPatchedGlob = true;
+    const globLib = require('glob');
+    fileList._glob = function patchedGlob(pattern) {
+      const raw = String(pattern);
+      const normalized = normalize(raw);
+      const root = path.parse(raw).root || '/';
+      const found = globLib
+        .sync(normalized, {
+          cwd: root,
+          follow: true,
+          nodir: true,
+          absolute: true,
+          windowsPathsNoEscape: true,
+        })
+        .map(normalize);
+      return { found, statCache: null };
+    };
+  }
+
   // register for karma
   config.files.unshift({
     pattern: normalize(commonsPath),
@@ -33,6 +61,6 @@ function KW_Framework(config) {
   });
 }
 
-KW_Framework.$inject = ['config'];
+KW_Framework.$inject = ['config', 'fileList'];
 
 module.exports = KW_Framework;
